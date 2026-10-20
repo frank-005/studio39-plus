@@ -22,14 +22,14 @@ function CTASection({
             <p className="mt-6 max-w-2xl text-base leading-8 text-charcoal/72 dark:text-sand">{copy}</p>
           </div>
           <div className="cta-actions flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <ContentLink className="btn-primary cta-button cta-button-primary" href={primaryButtonUrl}>
-              {primaryButtonText}
-            </ContentLink>
             {showSecondaryButton ? (
               <ContentLink className="btn-secondary cta-button cta-button-secondary" href={secondaryButtonUrl}>
                 {secondaryButtonText}
               </ContentLink>
             ) : null}
+            <ContentLink className="btn-primary cta-button cta-button-primary" href={primaryButtonUrl}>
+              {primaryButtonText}
+            </ContentLink>
           </div>
         </div>
       </div>

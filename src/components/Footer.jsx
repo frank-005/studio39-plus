@@ -24,6 +24,14 @@ function Footer() {
             <p className="mt-7 max-w-md text-base leading-8 text-ivory">
               Thoughtful design shaped around each project brief.
             </p>
+            <nav className="mt-8 flex flex-wrap items-center justify-start gap-x-5 gap-y-3 self-start text-left text-sm text-sand/82" aria-label="Footer sitemap">
+              <p className="eyebrow basis-full text-sand">Sitemap</p>
+              <Link to="/" className="hover:text-ivory">Home</Link>
+              <Link to="/about" className="hover:text-ivory">About</Link>
+              <Link to="/projects" className="hover:text-ivory">Portfolio</Link>
+              <Link to="/services" className="hover:text-ivory">Services</Link>
+              <Link to="/contact" className="hover:text-ivory">Contact</Link>
+            </nav>
           </div>
 
           <nav className="flex flex-col gap-3 text-sm text-sand/82" aria-label="Footer services">
@@ -52,14 +60,6 @@ function Footer() {
               <a href={`mailto:${site.email}`} className="hover:text-ivory" onClick={() => trackEmailClick('footer')}>{site.email}</a><br />
               <a href={`tel:${site.phone}`} className="hover:text-ivory" onClick={() => trackPhoneClick('footer')}>{site.displayPhone}</a>
             </address>
-            <nav className="flex flex-col gap-3 text-sm text-sand/82" aria-label="Footer sitemap">
-              <p className="eyebrow text-sand">Sitemap</p>
-              <Link to="/" className="hover:text-ivory">Home</Link>
-              <Link to="/about" className="hover:text-ivory">About</Link>
-              <Link to="/projects" className="hover:text-ivory">Portfolio</Link>
-              <Link to="/services" className="hover:text-ivory">Services</Link>
-              <Link to="/contact" className="hover:text-ivory">Contact</Link>
-            </nav>
             {socialLinks.length > 0 ? <div className="flex flex-wrap gap-4 text-xs uppercase tracking-[0.22em] text-sand/72">
               {socialLinks.map(([label, href]) => (
                 <ContentLink key={label} href={href} target="_blank" rel="noreferrer" className="hover:text-ivory">{label}</ContentLink>

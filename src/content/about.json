@@ -1,5 +1,7 @@
 {
-  "eyebrow": "Getting to Know Us",
+  "eyebrow": "About Studio 39+",
+  "heroTitleLines": ["Architecture", "shaped by context.", "Spaces designed", "for living."],
+  "heroCopy": "Studio 39+ is an architecture and interiors practice creating thoughtful spaces shaped by their context, purpose, and the people who use them. From private residences to hospitality and commercial environments, we balance design ambition with functionality, materiality, and the realities of building.",
   "founder": "Franklin Ombui",
   "role": "Founder & Principal Designer",
   "statementLines": ["EVERY PROJECT STARTS", "WITH A CONVERSATION."],
@@ -9,8 +11,23 @@
   ],
   "location": "Nairobi · Kenya",
   "capabilities": "Architecture · Interiors · Visualization",
-  "image": "/about/nairobi-kenya.jpg",
-  "imageAlt": "Nairobi, Kenya map artwork with fine city linework and coordinates",
+  "heroImages": [
+    {
+      "src": "https://images.unsplash.com/photo-1766603636700-e9d80473f40f?auto=format&fit=crop&w=1800&q=82",
+      "alt": "Modern residential house with large windows, warm timber details, and a green lawn",
+      "position": "center 48%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=82",
+      "alt": "Modern house exterior with warm interior light and a tree in the foreground at dusk",
+      "position": "center 48%"
+    },
+    {
+      "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=82",
+      "alt": "Contemporary private house with a garden and clean modern lines",
+      "position": "center 48%"
+    }
+  ],
   "cta": {
     "eyebrow": "Ready to Begin",
     "title": "Let's Talk About Your Project.",

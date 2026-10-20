@@ -831,6 +831,28 @@ h3,
   outline: none;
 }
 
+.form-label {
+  display: block;
+  color: #2f2c28;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dark .form-label {
+  color: #f2eee6;
+}
+
+.form-field::placeholder {
+  color: #625d55;
+  opacity: 1;
+}
+
+.dark .form-field::placeholder {
+  color: #c7beb1;
+  opacity: 1;
+}
+
 .form-field:focus {
   border-color: #2f2c28;
   box-shadow: 0 0 0 3px rgb(168 179 159 / 0.35);
@@ -857,6 +879,69 @@ h3,
 
 .dark .form-field:focus {
   border-color: #d5cabc;
+}
+
+.form-field[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.dark .form-field[aria-invalid="true"] {
+  border-color: #ff8a80;
+}
+
+.upload-dropzone {
+  margin-top: 1rem;
+  border: 1px dashed #746d63;
+  background: rgb(242 238 230 / 0.35);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dark .upload-dropzone {
+  border-color: #91877b;
+  background: rgb(255 255 255 / 0.025);
+}
+
+.upload-dropzone.is-dragging,
+.upload-dropzone:focus-within {
+  border-color: #75856d;
+  background: rgb(168 179 159 / 0.13);
+  box-shadow: 0 0 0 3px rgb(168 179 159 / 0.25);
+}
+
+.upload-dropzone.has-error {
+  border-color: #b42318;
+}
+
+.dark .upload-dropzone.has-error {
+  border-color: #ff8a80;
+}
+
+.upload-dropzone-label {
+  display: flex;
+  min-height: 9rem;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  color: #2f2c28;
+  text-align: center;
+}
+
+.dark .upload-dropzone-label {
+  color: #f2eee6;
+}
+
+.upload-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 1.2rem;
+  line-height: 1;
 }
 
 :focus-visible {

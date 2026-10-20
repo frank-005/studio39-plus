@@ -4,38 +4,22 @@
       "label": "Architecture & Interior Design",
       "title": "Spaces that feel like you.",
       "description": "Thoughtful design for residential, hospitality and commercial spaces. From concept and spatial planning to detailed drawings and visualizations.",
-      "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=82",
+      "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=82",
       "position": "center 48%",
       "accent": "Residential, hospitality and commercial design"
     }
   ],
   "heroImages": [
     {
-      "src": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=82",
+      "src": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=82",
       "position": "center 48%"
     },
     {
-      "src": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2000&q=82",
+      "src": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=82",
       "position": "center 50%"
     },
     {
-      "src": "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=2000&q=82",
-      "position": "center 48%"
-    },
-    {
-      "src": "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=82",
-      "position": "center 50%"
-    },
-    {
-      "src": "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=82",
-      "position": "center 48%"
-    },
-    {
-      "src": "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2000&q=82",
-      "position": "center 50%"
-    },
-    {
-      "src": "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2000&q=82",
+      "src": "https://images.unsplash.com/photo-1766603636700-e9d80473f40f?auto=format&fit=crop&w=2000&q=82",
       "position": "center 48%"
     }
   ],
@@ -55,15 +39,14 @@
     "architectural-visualization"
   ],
   "featuredProjectsHeading": {
-    "eyebrow": "Selected Work",
     "title": "Spaces shaped by context, clarity, and everyday life."
   },
   "introduction": {
     "eyebrow": "Our Approach",
-    "title": "Design begins with listening to the people and place.",
-    "copy": "We begin by understanding the brief and site, then develop a concept and spatial arrangement. Materials, technical drawings, and visualizations are refined to match the agreed scope.",
-    "buttonText": "How We Work",
-    "buttonUrl": "/about"
+    "title": "Thoughtful design. Lasting impact.",
+    "copy": "At Studio 39+, we create architecture and interiors that balance context, functionality, materiality, and sustainability to deliver meaningful spaces.",
+    "buttonText": "Discover Our Approach",
+    "buttonUrl": "/about#studio-approach"
   },
   "servicesHeading": {
     "eyebrow": "What We Do",

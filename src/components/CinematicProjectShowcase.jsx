@@ -111,8 +111,8 @@ function CinematicProjectShowcase({
       aria-label="Featured project showcase"
     >
       {isSection ? (
-        <div className="content-container mb-10 grid gap-5 md:mb-14 md:grid-cols-[0.42fr_0.58fr] md:items-end">
-          <p className="eyebrow text-charcoal/62 dark:text-sand">{eyebrow}</p>
+        <div className={`content-container mb-10 grid gap-5 md:mb-14 ${eyebrow ? 'md:grid-cols-[0.42fr_0.58fr]' : 'md:grid-cols-1'} md:items-end`}>
+          {eyebrow ? <p className="eyebrow text-charcoal/62 dark:text-sand">{eyebrow}</p> : null}
           <h2 className="max-w-5xl font-serif text-[clamp(2.5rem,5vw,6.75rem)] font-semibold leading-[0.82] tracking-[-0.05em] text-charcoal dark:text-ivory">
             {title}
           </h2>

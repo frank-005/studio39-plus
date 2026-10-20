@@ -4,13 +4,9 @@ import { imageSrcSet, optimizedImageUrl } from '../utils/images';
 import ContentLink from './ContentLink';
 
 const DEFAULT_IMAGES = [
-  { src: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' },
-  { src: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2000&q=82', position: 'center 50%' },
-  { src: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' },
-  { src: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=2000&q=82', position: 'center 50%' },
-  { src: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' },
-  { src: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2000&q=82', position: 'center 50%' },
-  { src: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' }
+  { src: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' },
+  { src: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' },
+  { src: 'https://images.unsplash.com/photo-1766603636700-e9d80473f40f?auto=format&fit=crop&w=2000&q=82', position: 'center 48%' }
 ];
 
 function HeroSlideshow({
