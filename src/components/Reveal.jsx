@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 
 function Reveal({ children, className = '', as = 'div', delay = 0, ...props }) {
   const prefersReducedMotion = useReducedMotion();

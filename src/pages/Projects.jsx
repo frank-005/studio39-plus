@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import CinematicProjectShowcase from '../components/CinematicProjectShowcase';
 import CTASection from '../components/CTASection';

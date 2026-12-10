@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import SEO from '../components/SEO';
 import CTASection from '../components/CTASection';
 import SectionHeading from '../components/SectionHeading';

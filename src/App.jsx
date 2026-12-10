@@ -1,11 +1,11 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { Suspense, lazy, useEffect, useRef } from 'react';
+import { AnimatePresence, domAnimation, LazyMotion, MotionConfig, m as motion, useReducedMotion } from 'framer-motion';
 import { Link, Routes, Route, useLocation } from 'react-router-dom';
 import DefaultLayout from './layouts/DefaultLayout';
+import Home from './pages/Home';
 import SEO from './components/SEO';
 import { initAnalytics, trackPageView } from './utils/analytics';
 
-const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Projects = lazy(() => import('./pages/Projects'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
@@ -47,14 +47,20 @@ function ScrollToTop() {
 function App() {
   const location = useLocation();
   const prefersReducedMotion = useReducedMotion();
+  const hasRendered = useRef(false);
+
+  useEffect(() => {
+    hasRendered.current = true;
+  }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
       <AnalyticsTracker />
       <ScrollToTop />
       <DefaultLayout>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={location.pathname} variants={pageTransition} initial={prefersReducedMotion ? false : 'initial'} animate="animate" exit={prefersReducedMotion ? undefined : 'exit'} className="min-h-screen">
+          <motion.div key={location.pathname} variants={pageTransition} initial={prefersReducedMotion || !hasRendered.current ? false : 'initial'} animate="animate" exit={prefersReducedMotion ? undefined : 'exit'} className="min-h-screen">
             <Suspense fallback={<div className="content-container min-h-[70vh] pt-32 text-sm uppercase tracking-[0.3em] text-charcoal/70 dark:text-sand">Loading Studio 39+</div>}>
               <Routes location={location}>
                 <Route
@@ -81,7 +87,8 @@ function App() {
           </motion.div>
         </AnimatePresence>
       </DefaultLayout>
-    </MotionConfig>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 

@@ -29,7 +29,7 @@ function setLink(rel, href) {
 
 function SEO({ page, title, description, image, type = 'website', schema, robots = 'index, follow' }) {
   const location = useLocation();
-  const canonical = absoluteUrl(location.pathname);
+  const canonical = absoluteUrl(location.pathname.replace(/\/+$/, '') || '/');
   const pageSeo = page ? site.pageSeo?.[page] : null;
   const resolvedTitle = pageSeo?.title || title || site.defaultSeoTitle || site.name;
   const resolvedDescription = pageSeo?.description || description || site.defaultSeoDescription || '';

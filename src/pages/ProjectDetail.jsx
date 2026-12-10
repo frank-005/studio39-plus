@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import SectionHeading from '../components/SectionHeading';
 import CaseStudyFacts from '../components/CaseStudyFacts';

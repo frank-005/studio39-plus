@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import { imageSrcSet, optimizedImageUrl } from '../utils/images';
 import ContentLink from './ContentLink';
 
@@ -19,6 +19,7 @@ function HeroSlideshow({
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
+  const [loadedImage, setLoadedImage] = useState(-1);
   const failedImages = useRef(new Set());
   const imagesToShow = images.length > 0 ? images : DEFAULT_IMAGES;
   const slide = contentSlides[0] || {
@@ -45,21 +46,24 @@ function HeroSlideshow({
   }, [active, advance, imagesToShow.length]);
 
   useEffect(() => {
-    if (imagesToShow.length < 2) return undefined;
-    const next = (active + 1) % imagesToShow.length;
-    let preload;
-    for (let offset = 0; offset < imagesToShow.length; offset += 1) {
-      const candidate = (next + offset) % imagesToShow.length;
-      if (!failedImages.current.has(candidate)) {
-        preload = new Image();
-        preload.src = optimizedImageUrl(imagesToShow[candidate].src, 1440);
-        break;
+    if (imagesToShow.length < 2 || loadedImage !== active) return undefined;
+    const timer = window.setTimeout(() => {
+      const next = (active + 1) % imagesToShow.length;
+      for (let offset = 0; offset < imagesToShow.length; offset += 1) {
+        const candidate = (next + offset) % imagesToShow.length;
+        if (!failedImages.current.has(candidate)) {
+          const preload = new Image();
+          preload.fetchPriority = 'low';
+          preload.src = optimizedImageUrl(imagesToShow[candidate].src, 1440);
+          break;
+        }
       }
-    }
+    }, 1000);
+
     return () => {
-      if (preload) preload.onload = preload.onerror = null;
+      window.clearTimeout(timer);
     };
-  }, [active, imagesToShow]);
+  }, [active, imagesToShow, loadedImage]);
 
   const currentImage = imagesToShow[active] || imagesToShow[0];
 
@@ -76,12 +80,13 @@ function HeroSlideshow({
             fetchPriority={active === 0 ? 'high' : 'auto'}
             loading={active === 0 ? 'eager' : 'lazy'}
             decoding="async"
+            onLoad={() => setLoadedImage(active)}
             onError={() => {
               failedImages.current.add(active);
               advance(active);
             }}
             style={{ objectPosition: currentImage.position || 'center 50%' }}
-            initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 1.02 }}
+            initial={active === 0 ? false : { opacity: 0, scale: prefersReducedMotion ? 1 : 1.02 }}
             animate={{ opacity: 1, scale: prefersReducedMotion ? 1 : 1.04 }}
             exit={{ opacity: 0 }}
             transition={{ opacity: { duration: prefersReducedMotion ? 0.01 : 1.2, ease: 'easeInOut' }, scale: { duration: 1.2, ease: 'easeOut' } }}
@@ -92,12 +97,7 @@ function HeroSlideshow({
       </div>
 
       <div className="content-container hero-mobile relative z-10 flex flex-col justify-end py-10 sm:py-16 md:py-24 xl:py-28">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, ease: 'easeOut' }}
-          className="hero-statement max-w-6xl space-y-7 sm:space-y-9"
-        >
+        <div className="hero-statement max-w-6xl space-y-7 sm:space-y-9">
           <p className="eyebrow text-ivory/76">{slide.label}</p>
           <h1 id="home-hero-title" className="hero-title text-balance font-serif font-medium text-ivory">
             {slide.title}
@@ -111,7 +111,7 @@ function HeroSlideshow({
               {secondaryButtonText}
             </ContentLink>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
