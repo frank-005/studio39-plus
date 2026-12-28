@@ -1,101 +1,51 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from '@formspree/react';
 import SEO from '../components/SEO';
-import SectionHeading from '../components/SectionHeading';
 import { site } from '../data/site';
-import { trackContactFormSubmission, trackEmailClick, trackPhoneClick } from '../utils/analytics';
-import ContentLink from '../components/ContentLink';
+import { imageSrcSet } from '../utils/images';
+import { trackContactFormSubmission, trackEmailClick, trackEvent, trackPhoneClick } from '../utils/analytics';
 
 const initialFormState = {
   fullName: '',
-  email: '',
-  phone: '',
+  contact: '',
   projectType: '',
-  servicesRequired: [],
-  location: '',
-  budget: '',
-  timeline: '',
-  message: ''
+  message: '',
+  updatesOptIn: false,
+  updatesEmail: ''
 };
 
-const projectTypes = ['Residential', 'Hospitality', 'Commercial', 'Mixed-use', 'Other'];
-const serviceOptions = [
-  'Architectural Design',
-  'Interior Design',
-  '3D Visualization',
-  'Construction Documentation',
-  'Not Sure Yet'
-];
-const allowedExtensions = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.webp', '.dwg', '.dxf'];
-const maxFileSize = 10 * 1024 * 1024;
+const projectTypes = ['Home', 'Hospitality', 'Commercial', 'Other'];
 const FORMSPREE_FORM_ID = import.meta.env.VITE_FORMSPREE_FORM_ID || 'xjgzbjll';
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Contact() {
   const [state, handleFormspreeSubmit] = useForm(FORMSPREE_FORM_ID);
   const [formData, setFormData] = useState(initialFormState);
-  const [attachmentNames, setAttachmentNames] = useState([]);
   const [errors, setErrors] = useState({});
-  const [statusMessage, setStatusMessage] = useState('');
   const [statusType, setStatusType] = useState('');
-  const formRef = useRef(null);
-  const attachmentInputRef = useRef(null);
-  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
-  const socialLinks = [
-    ['Instagram', site.socialLinks.instagram],
-    ['Behance', site.socialLinks.behance],
-    ['LinkedIn', site.socialLinks.linkedin]
-  ].filter(([, href]) => href);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [submittedName, setSubmittedName] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const hasTrackedFormStart = useRef(false);
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setFormData((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
     setErrors((current) => ({ ...current, [name]: '' }));
   };
 
-  const handleServiceChange = (event) => {
-    const { checked, value } = event.target;
-    setFormData((current) => ({
-      ...current,
-      servicesRequired: checked
-        ? [...current.servicesRequired, value]
-        : current.servicesRequired.filter((service) => service !== value)
-    }));
-  };
-
-  const handleFilesChange = (event) => {
-    const files = Array.from(event.target.files || []);
-    setAttachmentNames(files.map((file) => file.name));
-    setErrors((current) => ({ ...current, attachments: '' }));
-  };
-
-  const setAttachmentFiles = (files) => {
-    const transfer = new DataTransfer();
-    files.forEach((file) => transfer.items.add(file));
-    if (attachmentInputRef.current) attachmentInputRef.current.files = transfer.files;
-    setAttachmentNames(Array.from(transfer.files).map((file) => file.name));
-    setErrors((current) => ({ ...current, attachments: '' }));
-  };
-
-  const handleFileDrop = (event) => {
-    event.preventDefault();
-    setIsDraggingFiles(false);
-    const currentFiles = Array.from(attachmentInputRef.current?.files || []);
-    const droppedFiles = Array.from(event.dataTransfer.files || []);
-    if (droppedFiles.length) setAttachmentFiles([...currentFiles, ...droppedFiles]);
-  };
-
-  const validateForm = (files) => {
+  const validateForm = () => {
     const nextErrors = {};
-    if (!formData.fullName.trim()) nextErrors.fullName = 'Please enter your full name.';
-    if (!formData.email.trim()) nextErrors.email = 'Please enter your email address.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) nextErrors.email = 'Enter a valid email address.';
-    if (!formData.location.trim()) nextErrors.location = 'Please share the project location.';
-    if (!formData.message.trim()) nextErrors.message = 'Tell us a little about the project.';
+    const contact = formData.contact.trim();
 
-    if (files.length > 3) nextErrors.attachments = 'Attach up to 3 files.';
-    else if (files.some((file) => file.size > maxFileSize)) nextErrors.attachments = 'Each file must be 10 MB or smaller.';
-    else if (files.some((file) => !allowedExtensions.some((extension) => file.name.toLowerCase().endsWith(extension)))) {
-      nextErrors.attachments = 'Attach PDF, Word, image, or CAD files only.';
+    if (!formData.fullName.trim()) nextErrors.fullName = 'Please enter your name.';
+    if (!contact) nextErrors.contact = 'Enter your email address or phone number so we can reply.';
+    else if (contact.includes('@') && !emailPattern.test(contact)) nextErrors.contact = 'Enter a valid email address.';
+    else if (!contact.includes('@') && contact.replace(/\D/g, '').length < 7) nextErrors.contact = 'Enter a valid phone number, including the country code if you can.';
+    if (!formData.projectType) nextErrors.projectType = 'Choose the project type that fits best.';
+    if (formData.updatesOptIn && !emailPattern.test(formData.updatesEmail.trim())) {
+      nextErrors.updatesEmail = 'Enter an email address for project updates.';
     }
 
     setErrors(nextErrors);
@@ -103,191 +53,249 @@ function Contact() {
   };
 
   useEffect(() => {
-    if (state.succeeded) {
+    if (state.succeeded && !submitted) {
       trackContactFormSubmission();
+      setSubmitted(true);
       setStatusType('success');
-      setStatusMessage("Thank you for contacting Studio 39+. Your project enquiry has been received. We'll review the information and get in touch to discuss your requirements and the next steps towards a tailored proposal.");
+      setStatusMessage(`Thanks${submittedName ? `, ${submittedName}` : ''}. We’ve received your enquiry and will reply within 12 hours using the contact details you shared. Next, we’ll review your note and follow up if we need to learn more about your brief.`);
       setFormData(initialFormState);
-      setAttachmentNames([]);
-      if (attachmentInputRef.current) attachmentInputRef.current.value = '';
       setErrors({});
-      formRef.current?.reset();
     } else if (state.errors) {
       setStatusType('error');
-      setStatusMessage('We could not send your enquiry. Please try again, or contact the studio by email or WhatsApp. If you attached files, remove them and retry; file uploads may not be enabled for this form.');
+      setStatusMessage('We couldn’t send your enquiry. Please try again, or contact the studio by email or WhatsApp.');
     }
-  }, [state]);
+  }, [state, submitted, submittedName]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (state.submitting) return;
-    setStatusMessage('');
+    if (state.submitting || !validateForm()) return;
+    setSubmittedName(formData.fullName.trim());
+    setSubmitted(false);
     setStatusType('');
-
-    const files = Array.from(event.currentTarget.elements.namedItem('attachments')?.files || []);
-    if (!validateForm(files)) return;
+    setStatusMessage('');
     handleFormspreeSubmit(event);
   };
 
+  const whatsappMessage = 'Hello Studio 39+, I’d like to discuss a project. My project type is [optional].';
+  const whatsappHref = `${site.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
+  const dataRequestHref = `mailto:${site.email}?subject=${encodeURIComponent('Privacy and personal data request')}`;
+  const proofImage = '/projects/villa-kora/villa-kora-entrance-view-1200.jpg';
+
   return (
-    <div className="pt-24 pb-16 sm:pt-28 md:pt-32">
+    <main className="contact-page pt-24 pb-20 sm:pt-28 md:pt-32">
       <SEO
         page="contact"
-        title="Request a Project Quote | Studio 39+"
-        description="Tell Studio 39+ about your residential, hospitality, commercial, or interior design project and request a tailored proposal."
+        title="Contact Studio 39+ | Start a Design Project"
+        description="Start a conversation with Studio 39+ about your home, hospitality, or commercial design project. Chat on WhatsApp or send a short enquiry."
       />
 
-      <section className="content-container py-14 sm:py-16 md:py-20">
-        <SectionHeading
-          as="h1"
-          eyebrow="Start a Project"
-          title="Let's discuss what you're planning."
-          copy="Whether you're planning a new residence, a hospitality project, a commercial space, or an interior transformation, tell us a little about your project. We'll review your brief and help define the right next step."
-        />
-      </section>
+      <section className="contact-layout contact-primary-layout" aria-label="Contact Studio 39+">
+        <header className="contact-intro">
+          <p className="eyebrow">Start a Project</p>
+          <h1 className="contact-title mt-4 max-w-3xl font-serif font-medium leading-tight text-charcoal dark:text-ivory">
+            Let’s talk about what you’re planning.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-charcoal/75 sm:text-lg sm:leading-8 dark:text-sand/80">
+            Send a few details or start on WhatsApp. We’ll review your message and reply within 12 hours.
+          </p>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => trackEvent('whatsapp_click', { event_category: 'contact', event_label: 'contact_page_primary' })}
+            className="contact-whatsapp mt-8 flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl border border-charcoal bg-charcoal px-6 py-5 text-ivory transition-colors hover:bg-charcoal/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-charcoal dark:border-sand dark:bg-sand dark:text-charcoal dark:hover:bg-sand/90"
+          >
+            <span>
+              <span className="block text-base font-semibold">Chat on WhatsApp</span>
+              <span className="contact-helper mt-1 block opacity-80">A message opens with a short prompt.</span>
+            </span>
+            <span aria-hidden="true" className="text-xl">→</span>
+          </a>
+          <div className="contact-divider" aria-hidden="true"><span>or send a few details</span></div>
+        </header>
 
-      <section className="content-container grid gap-10 pb-16 lg:grid-cols-[1.1fr_.9fr] xl:gap-14">
-        <div className="border border-mist bg-sand/70 p-6 shadow-soft dark:border-neutral-700 dark:bg-charcoal sm:p-8 md:p-10">
-          <form ref={formRef} className="space-y-10" onSubmit={handleSubmit} encType="multipart/form-data" noValidate>
-            <input type="hidden" name="_subject" value="New Studio 39+ project quote request" readOnly />
-            <div hidden aria-hidden="true">
+        <div id="enquiry-form" className="contact-form-panel scroll-mt-28 border border-mist bg-sand/60 p-5 shadow-soft sm:p-8 md:p-10 dark:border-neutral-700 dark:bg-charcoal">
+          <h2 className="font-serif text-2xl font-medium text-charcoal sm:text-3xl dark:text-ivory">A few details to get us started</h2>
+          <p className="contact-helper mt-3 leading-6 text-charcoal/70 dark:text-sand/75">Required fields are marked. A short note is enough.</p>
+
+          <form
+            className="mt-8 space-y-6"
+            onFocusCapture={() => {
+              if (hasTrackedFormStart.current) return;
+              hasTrackedFormStart.current = true;
+              trackEvent('contact_form_start', { event_category: 'contact', event_label: 'short_form' });
+            }}
+            onSubmit={handleSubmit}
+            noValidate
+          >
+            <input type="hidden" name="_subject" value="New Studio 39+ enquiry" readOnly />
+            <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
               <label htmlFor="website">Leave this field empty</label>
               <input id="website" name="_gotcha" type="text" tabIndex="-1" autoComplete="off" />
             </div>
 
-            <fieldset className="space-y-6">
-              <legend className="eyebrow">Contact Details</legend>
-              <p className="text-sm text-charcoal/75 dark:text-ivory/80">Fields marked <span aria-hidden="true">*</span> are required.</p>
-              <div className="grid gap-6 md:grid-cols-2">
-                <Field id="fullName" label="Full Name *" error={errors.fullName}>
-                  <input id="fullName" name="fullName" value={formData.fullName} onChange={handleChange} type="text" autoComplete="name" placeholder="Your full name" required className="form-field" aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'fullName-error' : undefined} />
-                </Field>
-                <Field id="email" label="Email Address *" error={errors.email}>
-                  <input id="email" name="email" value={formData.email} onChange={handleChange} type="email" autoComplete="email" placeholder="you@example.com" required className="form-field" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} />
-                </Field>
-              </div>
-              <Field id="phone" label="Phone or WhatsApp (optional)">
-                <input id="phone" name="phone" value={formData.phone} onChange={handleChange} type="tel" autoComplete="tel" placeholder="+254 700 000 000" className="form-field" />
-              </Field>
-            </fieldset>
+            <Field id="fullName" label="Name *" error={errors.fullName}>
+              <input
+                id="fullName"
+                name="fullName"
+                value={formData.fullName}
+                onChange={handleChange}
+                type="text"
+                autoComplete="name"
+                required
+                className="form-field min-h-14"
+                aria-invalid={Boolean(errors.fullName)}
+                aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+              />
+            </Field>
 
-            <fieldset className="space-y-6 border-t border-charcoal/10 pt-8 dark:border-ivory/12">
-              <legend className="eyebrow">Project Details</legend>
-              <div className="grid gap-6 md:grid-cols-2">
-                <Field id="projectType" label="Project Type">
-                  <select id="projectType" name="projectType" value={formData.projectType} onChange={handleChange} className="form-field">
-                    <option value="">Select project type</option>
-                    {projectTypes.map((type) => <option key={type} value={type}>{type}</option>)}
-                  </select>
-                </Field>
-                <Field id="location" label="Project Location *" error={errors.location}>
-                  <input id="location" name="location" value={formData.location} onChange={handleChange} type="text" autoComplete="address-level2" placeholder="Town, city, or country" required className="form-field" aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? 'location-error' : undefined} />
-                </Field>
-              </div>
+            <Field id="contact" label="Phone or email *" hint="We’ll use this to reply." error={errors.contact}>
+              <input
+                id="contact"
+                name="contact"
+                value={formData.contact}
+                onChange={handleChange}
+                type="text"
+                autoComplete="on"
+                inputMode="text"
+                required
+                className="form-field min-h-14"
+                aria-invalid={Boolean(errors.contact)}
+                aria-describedby={errors.contact ? 'contact-error' : 'contact-hint'}
+              />
+            </Field>
 
-              <fieldset>
-                <legend className="eyebrow">Services Required</legend>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {serviceOptions.map((service) => (
-                    <label key={service} className="contact-check flex items-start gap-3 border border-mist/70 p-4 text-sm text-charcoal/80 dark:border-neutral-700 dark:text-sand">
-                      <input type="checkbox" name="servicesRequired" value={service} checked={formData.servicesRequired.includes(service)} onChange={handleServiceChange} className="mt-1 accent-charcoal dark:accent-sand" />
-                      <span>{service}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="grid gap-6 md:grid-cols-2">
-                <Field id="budget" label="Estimated Budget (optional)">
-                  <select id="budget" name="budget" value={formData.budget} onChange={handleChange} className="form-field">
-                    <option value="">Select if known</option>
-                    <option value="Under KSh 5 million">Under KSh 5 million</option>
-                    <option value="KSh 5 million - 15 million">KSh 5 million - 15 million</option>
-                    <option value="KSh 15 million - 30 million">KSh 15 million - 30 million</option>
-                    <option value="KSh 30 million - 50 million">KSh 30 million - 50 million</option>
-                    <option value="Above KSh 50 million">Above KSh 50 million</option>
-                    <option value="International project - other currency">International project - other currency</option>
-                    <option value="Not sure yet">Not sure yet</option>
-                  </select>
-                </Field>
-                <Field id="timeline" label="Expected Project Start (optional)">
-                  <select id="timeline" name="timeline" value={formData.timeline} onChange={handleChange} className="form-field">
-                    <option value="">Select if known</option>
-                    <option value="Immediately">Immediately</option>
-                    <option value="Within 1-3 Months">Within 1-3 Months</option>
-                    <option value="Within 3-6 Months">Within 3-6 Months</option>
-                    <option value="More Than 6 Months">More Than 6 Months</option>
-                    <option value="Undecided">Undecided</option>
-                  </select>
-                </Field>
-              </div>
-
-              <Field id="message" label="Project Description *" error={errors.message}>
-                <textarea id="message" name="message" value={formData.message} onChange={handleChange} rows="6" placeholder="Share what you are planning, where you are in the process, and anything else that would help us understand your brief." required className="form-field" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} />
-              </Field>
-
-              <Field id="attachments" label="Attach Drawings, Photos, or a Project Brief (optional)" error={errors.attachments}>
-                <div
-                  className={`upload-dropzone ${isDraggingFiles ? 'is-dragging' : ''} ${errors.attachments ? 'has-error' : ''}`}
-                  onDragOver={(event) => { event.preventDefault(); setIsDraggingFiles(true); }}
-                  onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsDraggingFiles(false); }}
-                  onDrop={handleFileDrop}
-                >
-                  <input ref={attachmentInputRef} id="attachments" name="attachments" type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.dwg,.dxf" onChange={handleFilesChange} className="sr-only" aria-invalid={Boolean(errors.attachments)} aria-describedby={errors.attachments ? 'attachments-error' : 'attachments-help'} />
-                  <label htmlFor="attachments" className="upload-dropzone-label">
-                    <span className="upload-icon" aria-hidden="true">↑</span>
-                    <span className="font-semibold">Choose files <span className="font-normal">or drag them here</span></span>
+            <fieldset aria-describedby={errors.projectType ? 'projectType-error' : undefined}>
+              <legend className="form-label">Project type *</legend>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {projectTypes.map((type) => (
+                  <label key={type} className="cursor-pointer">
+                    <input
+                      className="peer sr-only"
+                      type="radio"
+                      name="projectType"
+                      value={type}
+                      required={type === projectTypes[0]}
+                      checked={formData.projectType === type}
+                      onChange={handleChange}
+                      aria-invalid={Boolean(errors.projectType)}
+                    />
+                    <span className="flex min-h-14 items-center justify-center border border-mist bg-ivory px-3 text-center text-base font-medium text-charcoal transition-colors peer-checked:border-charcoal peer-checked:bg-charcoal peer-checked:text-ivory peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-charcoal dark:border-neutral-700 dark:bg-neutral-900 dark:text-ivory dark:peer-checked:border-sand dark:peer-checked:bg-sand dark:peer-checked:text-charcoal dark:peer-focus-visible:outline-sand">
+                      {type}
+                    </span>
                   </label>
-                </div>
-                <p id="attachments-help" className="mt-3 text-sm leading-6 text-[#625d55] dark:text-[#ded6ca]">Up to 3 files, 10 MB each. PDF, Word, images, or CAD drawings.</p>
-                {attachmentNames.length > 0 ? <div className="mt-3 space-y-2" aria-live="polite">{attachmentNames.map((name, index) => <div key={`${name}-${index}`} className="flex items-center justify-between gap-3 text-sm text-charcoal dark:text-ivory"><span className="min-w-0 truncate">{name}</span><button type="button" className="rounded-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => setAttachmentFiles(Array.from(attachmentInputRef.current?.files || []).filter((_, fileIndex) => fileIndex !== index))} aria-label={`Remove ${name}`}>Remove</button></div>)}</div> : null}
-              </Field>
+                ))}
+              </div>
+              {errors.projectType ? <p id="projectType-error" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-300">{errors.projectType}</p> : null}
             </fieldset>
+
+            <Field id="message" label="Message (optional)" hint="A sentence or two about your project is plenty.">
+              <textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                rows="4"
+                className="form-field min-h-32"
+                aria-describedby="message-hint"
+              />
+            </Field>
+
+            <fieldset className="border-t border-charcoal/10 pt-6 dark:border-ivory/15">
+              <legend className="sr-only">Optional project updates</legend>
+              <label className="flex min-h-12 items-start gap-3 text-sm leading-6 text-charcoal/80 dark:text-sand">
+                <input
+                  type="checkbox"
+                  name="updatesOptIn"
+                  value="yes"
+                  checked={formData.updatesOptIn}
+                  onChange={handleChange}
+                  className="mt-1 size-5 shrink-0 accent-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:accent-sand dark:focus-visible:outline-sand"
+                />
+              <span>Email me occasional Studio 39+ project updates and design tips (optional). I can withdraw consent at any time.</span>
+              </label>
+              {formData.updatesOptIn ? (
+                <Field id="updatesEmail" label="Email for updates *" error={errors.updatesEmail}>
+                  <input
+                    id="updatesEmail"
+                    name="updatesEmail"
+                    value={formData.updatesEmail}
+                    onChange={handleChange}
+                    type="email"
+                    autoComplete="email"
+                    required
+                    className="form-field min-h-14"
+                    aria-invalid={Boolean(errors.updatesEmail)}
+                    aria-describedby={errors.updatesEmail ? 'updatesEmail-error' : undefined}
+                  />
+                </Field>
+              ) : null}
+            </fieldset>
+
+            <p className="contact-helper leading-6 text-charcoal/65 dark:text-sand/70">
+              Studio 39+ uses the details you enter (name, contact details, project type, and message) to respond to your enquiry. If you separately opt in, we’ll use your email for occasional project updates. Formspree processes the form and says its service is hosted in the United States; it may also process technical details such as your IP address and browser type to run and protect its service. Read the{' '}
+              <a href="https://formspree.io/legal/privacy-policy/" className="underline underline-offset-4">Formspree privacy policy</a>. To ask for access to, correction or deletion of your personal data, object to its use, or withdraw your updates consent,{' '}
+              <a href={dataRequestHref} onClick={() => trackEmailClick('contact_privacy_request')} className="font-semibold underline underline-offset-4">email Studio 39+ about your data</a>.
+            </p>
 
             {statusMessage ? (
-              <div role={statusType === 'success' ? 'status' : 'alert'} className={statusType === 'success' ? 'border border-sage/30 bg-sage/10 px-6 py-5 text-sm text-charcoal dark:bg-sage/20 dark:text-ivory' : 'border border-rose-200/70 bg-rose-100 px-6 py-5 text-sm text-rose-800 dark:border-rose-300/40 dark:bg-rose-900/10 dark:text-rose-200'}>
-                <p className="max-w-2xl leading-7">{statusMessage}</p>
+              <div role={statusType === 'success' ? 'status' : 'alert'} aria-live={statusType === 'success' ? 'polite' : undefined} className={statusType === 'success' ? 'border border-sage/30 bg-sage/10 px-5 py-5 text-base text-charcoal dark:bg-sage/20 dark:text-ivory' : 'border border-rose-200/70 bg-rose-100 px-5 py-5 text-base text-rose-800 dark:border-rose-300/40 dark:bg-rose-900/10 dark:text-rose-200'}>
+                <p className="leading-6">{statusMessage}</p>
+                {statusType === 'success' ? <Link className="mt-3 inline-block min-h-11 font-semibold underline underline-offset-4" to="/projects">Explore our projects</Link> : null}
               </div>
             ) : null}
 
-            <button type="submit" disabled={state.submitting} className="btn-primary min-w-56 disabled:cursor-not-allowed disabled:opacity-60">
-              {state.submitting ? 'Sending Enquiry...' : 'Request a Quote'}
+            <button type="submit" disabled={state.submitting} className="btn-primary min-h-14 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-56">
+              {state.submitting ? 'Sending…' : 'Send my enquiry'}
             </button>
           </form>
         </div>
-
-        <aside className="space-y-10 border border-mist bg-sand/70 p-6 shadow-soft dark:border-neutral-700 dark:bg-charcoal sm:p-8 md:p-10">
-          <ContactItem label="Email" href={'mailto:' + site.email} value={site.email} onClick={() => trackEmailClick('contact_sidebar')} />
-          <ContactItem label="Phone" href={'tel:' + site.phone} value={site.displayPhone} onClick={() => trackPhoneClick('contact_sidebar')} />
-          <ContactItem label="WhatsApp" href={site.whatsapp} value="Message the studio" />
-          {socialLinks.length > 0 ? <div>
-            <p className="eyebrow">Follow</p>
-            <div className="mt-4 flex flex-wrap gap-4 text-sm uppercase tracking-[0.24em] text-charcoal/70 dark:text-sand">
-              {socialLinks.map(([label, href]) => (
-                <ContentLink key={label} href={href} target="_blank" rel="noreferrer">{label}</ContentLink>
-              ))}
-            </div>
-          </div> : null}
-          <div className="border border-mist bg-ivory p-6 text-charcoal/70 dark:border-neutral-800 dark:bg-charcoal dark:text-sand sm:p-8">
-            <p className="eyebrow">Location</p>
-            <div className="mt-4 space-y-3">
-              <p className="text-base font-semibold text-charcoal dark:text-ivory">{site.address.streetAddress}</p>
-              <p className="text-sm text-charcoal/70 dark:text-sand">{site.location}</p>
-            </div>
-          </div>
-          <p className="text-sm leading-7 text-charcoal/65 dark:text-sand/75">Prefer email? Write to <a className="underline underline-offset-4" href={'mailto:' + site.email} onClick={() => trackEmailClick('contact_sidebar_note')}>{site.email}</a>.</p>
-        </aside>
       </section>
-    </div>
+
+      <section className="contact-layout contact-secondary-section border-t border-mist" aria-labelledby="contact-proof-heading">
+        <div className="grid items-center gap-8 md:grid-cols-[1.1fr_.9fr] md:gap-12">
+          <img
+            src={proofImage}
+            srcSet={imageSrcSet(proofImage, [720, 1200])}
+            sizes="(min-width: 768px) 52vw, 100vw"
+            alt="Villa Kora entrance and side facade with a gabled roof, timber doors, and planted garden"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[16/10] w-full object-cover"
+          />
+          <div>
+            <p className="eyebrow">Selected project</p>
+            <h2 id="contact-proof-heading" className="mt-3 font-serif text-3xl font-medium text-charcoal sm:text-4xl dark:text-ivory">Villa Kora</h2>
+            <p className="mt-3 text-sm leading-6 text-charcoal/70 dark:text-sand/75">Residential architecture · Design and 3D visualisation</p>
+            <Link to="/projects/villa-kora" className="mt-5 inline-flex min-h-12 items-center font-semibold text-charcoal underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-ivory">
+              View the project
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="contact-layout contact-details-section border-t border-mist" aria-labelledby="contact-details-heading">
+        <h2 id="contact-details-heading" className="font-serif text-2xl font-medium text-charcoal dark:text-ivory">Contact the studio</h2>
+        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ContactItem label="Email" href={`mailto:${site.email}`} value={site.email} onClick={() => trackEmailClick('contact_details')} />
+          <ContactItem label="Phone" href={`tel:${site.phone}`} value={site.displayPhone} onClick={() => trackPhoneClick('contact_details')} />
+          <div>
+            <p className="eyebrow">Opening hours</p>
+            <p className="mt-3 text-base font-semibold text-charcoal dark:text-ivory">Monday–Friday, 9am–5pm</p>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
-function Field({ id, label, error, children }) {
+function Field({ id, label, hint, error, children }) {
   return (
     <div>
       <label htmlFor={id} className="form-label">{label}</label>
-      <div className="mt-4">{children}</div>
-      {error ? <p id={id + '-error'} role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-300">{error}</p> : null}
+      <div className="mt-2">{children}</div>
+      {hint && !error ? <p id={`${id}-hint`} className="contact-helper mt-2 leading-6 text-charcoal/65 dark:text-sand/70">{hint}</p> : null}
+      {error ? <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-300">{error}</p> : null}
     </div>
   );
 }
@@ -296,7 +304,7 @@ function ContactItem({ label, href, value, onClick }) {
   return (
     <div>
       <p className="eyebrow">{label}</p>
-      <a href={href} onClick={onClick} className="mt-3 block text-lg font-semibold text-charcoal dark:text-ivory">{value}</a>
+      <a href={href} onClick={onClick} className="mt-3 inline-flex min-h-11 items-center text-base font-semibold text-charcoal underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-charcoal dark:text-ivory dark:focus-visible:outline-sand">{value}</a>
     </div>
   );
 }
