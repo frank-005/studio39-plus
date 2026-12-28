@@ -7,6 +7,7 @@ import CaseStudyFacts from '../components/CaseStudyFacts';
 import projects from '../data/projects';
 import { imageSrcSet, optimizedImageUrl } from '../utils/images';
 import { projectSchema } from '../utils/schema';
+import VillaKoraCaseStudy from './VillaKoraCaseStudy';
 
 function ListBlock({ title, items }) {
   return (
@@ -25,11 +26,13 @@ function DetailTable({ project }) {
   const rows = [
     ['Project', project.name],
     ['Location', project.location],
-    ['Typology', project.category],
+    ['Typology', project.typology || project.category],
+    ['Area', project.area],
     ['Year', project.year],
-    ['Status', project.status],
+    ['Stage', project.status],
+    ['Designer', project.architect || project.designTeam],
     ['Studio role', project.studioRole || 'Architecture, interior direction, visualization, material strategy']
-  ];
+  ].filter(([, value]) => value);
 
   return (
     <dl className="divide-y divide-charcoal/12 border-y border-charcoal/12 dark:divide-ivory/12 dark:border-ivory/12">
@@ -82,7 +85,7 @@ function getAdjacentProjects(project) {
   };
 }
 
-function CinematicRenderBreak({ src, alt, variant = '' }) {
+function CinematicRenderBreak({ src, srcSet, sizes, alt, variant = '' }) {
   if (!src) {
     return null;
   }
@@ -96,7 +99,7 @@ function CinematicRenderBreak({ src, alt, variant = '' }) {
       className={`project-cinematic-break ${variant}`}
       aria-label={alt}
     >
-      <img src={src} alt={alt} loading="lazy" decoding="async" />
+      <img src={src} srcSet={srcSet} sizes={sizes} alt={alt} loading="lazy" decoding="async" />
     </motion.section>
   );
 }
@@ -211,6 +214,8 @@ function UkwalaCaseStudy({ project }) {
       <section className="ukwala-hero relative min-h-[86svh] overflow-hidden">
         <img
           src={project.hero}
+          srcSet={imageSrcSet(project.hero)}
+          sizes="100vw"
           alt={project.gallery?.[0]?.alt || `${project.name} exterior hero image`}
           fetchPriority="high"
           decoding="async"
@@ -248,7 +253,7 @@ function UkwalaCaseStudy({ project }) {
         </motion.aside>
       </section>
 
-      <CinematicRenderBreak src={project.gallery?.[1]?.src || project.hero} alt={project.gallery?.[1]?.alt || `${project.name} entrance image`} variant="project-cinematic-break--ukwala" />
+      <CinematicRenderBreak src={project.gallery?.[1]?.src || project.hero} srcSet={imageSrcSet(project.gallery?.[1]?.src || project.hero)} sizes="(min-width: 768px) 50vw, 100vw" alt={project.gallery?.[1]?.alt || `${project.name} entrance image`} variant="project-cinematic-break--ukwala" />
 
       <section className="content-container project-gallery-section pb-20 md:pb-32" aria-labelledby="featured-gallery">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -260,7 +265,7 @@ function UkwalaCaseStudy({ project }) {
         <div className="project-editorial-gallery project-editorial-gallery--ukwala">
           {project.gallery.map((image, index) => (
             <motion.button initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.75, delay: index * 0.06, ease: 'easeOut' }} key={image.src} type="button" onClick={() => setLightboxItem(image)} className={`project-editorial-gallery-item group ${index === 0 ? 'is-wide is-dominant' : ''} ${index === 2 ? 'is-tall' : ''}`} aria-label={`Open ${image.title} render`}>
-              <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04]" />
+              <img src={image.src} srcSet={imageSrcSet(image.src)} sizes="(min-width: 768px) 50vw, 100vw" alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04]" />
               <span>{image.title}</span>
             </motion.button>
           ))}
@@ -303,6 +308,8 @@ function EarthenThresholdCaseStudy({ project }) {
       <section className="earthen-hero relative overflow-hidden">
         <img
           src={project.hero}
+          srcSet={imageSrcSet(project.hero)}
+          sizes="100vw"
           alt={project.gallery?.[0]?.alt || `${project.name} exterior hero image`}
           fetchPriority="high"
           decoding="async"
@@ -350,7 +357,7 @@ function EarthenThresholdCaseStudy({ project }) {
         <div className="project-editorial-gallery project-editorial-gallery--earthen">
           {project.gallery.map((image, index) => (
             <motion.button initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.75, delay: index * 0.06, ease: 'easeOut' }} key={image.src} type="button" onClick={() => setLightboxItem(image)} className={`project-editorial-gallery-item group ${index === 0 || index === 2 ? 'is-large' : ''} ${index === 1 ? 'is-tall' : ''}`} aria-label={`Open ${image.title} image`}>
-              <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
+              <img src={image.src} srcSet={imageSrcSet(image.src)} sizes="(min-width: 768px) 50vw, 100vw" alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
               <span>{image.title}</span>
             </motion.button>
           ))}
@@ -396,6 +403,8 @@ function SaikaHouseCaseStudy({ project }) {
       >
         <img
           src={project.hero}
+          srcSet={imageSrcSet(project.hero)}
+          sizes="100vw"
           alt={project.gallery?.[0]?.alt || `${project.name} exterior hero image`}
           fetchPriority="high"
           decoding="async"
@@ -433,7 +442,7 @@ function SaikaHouseCaseStudy({ project }) {
         </motion.aside>
       </section>
 
-      <CinematicRenderBreak src={project.gallery?.[1]?.src || project.hero} alt={project.gallery?.[1]?.alt || `${project.name} garden image`} variant="project-cinematic-break--saika" />
+      <CinematicRenderBreak src={project.gallery?.[1]?.src || project.hero} srcSet={imageSrcSet(project.gallery?.[1]?.src || project.hero)} sizes="(min-width: 768px) 50vw, 100vw" alt={project.gallery?.[1]?.alt || `${project.name} garden image`} variant="project-cinematic-break--saika" />
 
       <section className="content-container project-gallery-section pb-20 md:pb-32" aria-labelledby="saika-gallery">
         <div className="mb-10 max-w-4xl">
@@ -443,7 +452,7 @@ function SaikaHouseCaseStudy({ project }) {
         <div className="project-editorial-gallery project-editorial-gallery--saika">
           {project.gallery.map((image, index) => (
             <motion.button initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.75, delay: index * 0.06, ease: 'easeOut' }} key={image.src} type="button" onClick={() => setLightboxItem(image)} className={`project-editorial-gallery-item group ${index === 0 || index === 5 ? 'is-large' : ''} ${index === 2 ? 'is-tall' : ''}`} aria-label={`Open ${image.title} image`}>
-              <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
+              <img src={image.src} srcSet={imageSrcSet(image.src)} sizes="(min-width: 768px) 50vw, 100vw" alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
               <span>{image.title}</span>
             </motion.button>
           ))}
@@ -503,10 +512,12 @@ function KiserianHouseCaseStudy({ project }) {
 
       <section
         className="saika-hero kiserian-hero relative overflow-hidden"
-        style={{ backgroundImage: `url(${project.hero})`, backgroundPosition: project.imagePosition || 'center center' }}
+        style={{ backgroundPosition: project.imagePosition || 'center center' }}
       >
         <img
           src={project.hero}
+          srcSet={imageSrcSet(project.hero)}
+          sizes="100vw"
           alt={project.gallery?.[0]?.alt || `${project.name} exterior hero image`}
           fetchPriority="high"
           decoding="async"
@@ -545,7 +556,7 @@ function KiserianHouseCaseStudy({ project }) {
       </section>
 
       <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.24 }} transition={{ duration: 0.95, ease: 'easeOut' }} className="kiserian-cinematic-pause" aria-label="Kiserian House cinematic exterior render">
-        <img src={project.gallery?.[1]?.src || project.hero} alt={project.gallery?.[1]?.alt || `${project.name} entry image`} loading="lazy" decoding="async" />
+        <img src={project.gallery?.[1]?.src || project.hero} srcSet={imageSrcSet(project.gallery?.[1]?.src || project.hero)} sizes="(min-width: 768px) 50vw, 100vw" alt={project.gallery?.[1]?.alt || `${project.name} entry image`} loading="lazy" decoding="async" />
       </motion.section>
 
       <section className="content-container kiserian-gallery-section pb-24 md:pb-36" aria-labelledby="kiserian-gallery">
@@ -556,7 +567,7 @@ function KiserianHouseCaseStudy({ project }) {
         <div className="saika-gallery kiserian-editorial-gallery">
           {project.gallery.map((image, index) => (
             <motion.button initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, delay: index * 0.08, ease: 'easeOut' }} key={image.src} type="button" onClick={() => setLightboxItem(image)} className={`saika-gallery-item kiserian-gallery-item group ${index === 0 ? 'is-large is-dominant' : ''} ${index === 2 ? 'is-wide' : ''}`} aria-label={`Open ${image.title} image`}>
-              <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
+              <img src={image.src} srcSet={imageSrcSet(image.src)} sizes="(min-width: 768px) 50vw, 100vw" alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.035]" />
               <span>{image.title}</span>
             </motion.button>
           ))}
@@ -645,6 +656,10 @@ function ProjectDetail() {
     return <KiserianHouseCaseStudy project={project} />;
   }
 
+  if (project.id === 'villa-kora') {
+    return <VillaKoraCaseStudy project={project} />;
+  }
+
   return (
     <div className="pt-24 pb-16 sm:pt-28 md:pt-32">
       <SEO
@@ -658,7 +673,7 @@ function ProjectDetail() {
         <div className="content-container grid gap-10 py-14 sm:py-16 md:py-20 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
           <div>
             <ProjectNavLink className="mb-6 text-charcoal/66 hover:text-charcoal dark:text-sand/76 dark:hover:text-ivory" />
-            <p className="eyebrow">{project.category} Residence Study</p>
+            <p className="eyebrow">{project.cardSubtitle || project.category}</p>
             <h1 className="mt-6 max-w-4xl text-balance text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl lg:text-6xl dark:text-ivory">{project.name}</h1>
             <p className="mt-8 max-w-2xl text-lg leading-9 text-charcoal/72 dark:text-sand">{project.excerpt}</p>
           </div>
@@ -671,7 +686,7 @@ function ProjectDetail() {
               src={optimizedImageUrl(project.hero, 1600)}
               srcSet={imageSrcSet(project.hero, [720, 1080, 1440, 1800])}
               sizes="100vw"
-              alt={`${project.name} exterior study in ${project.location}`}
+              alt={project.gallery?.[0]?.alt || `${project.name} exterior study in ${project.location}`}
               fetchPriority="high"
               decoding="async"
               className="h-full w-full object-cover"
@@ -692,6 +707,22 @@ function ProjectDetail() {
             <h2 className="text-2xl font-semibold text-charcoal dark:text-ivory">Design Direction</h2>
             <p className="mt-5 text-base leading-9 text-charcoal/72 dark:text-sand">{project.concept}</p>
           </div>
+          {project.spatialExperience.length ? (
+            <div>
+              <h2 className="text-2xl font-semibold text-charcoal dark:text-ivory">Layout</h2>
+              <ul className="mt-5 space-y-3 text-base leading-8 text-charcoal/72 dark:text-sand">
+                {project.spatialExperience.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          ) : null}
+          {project.materials.length ? (
+            <div>
+              <h2 className="text-2xl font-semibold text-charcoal dark:text-ivory">Materials</h2>
+              <ul className="mt-5 space-y-3 text-base leading-8 text-charcoal/72 dark:text-sand">
+                {project.materials.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </div>
+          ) : null}
           <div>
             <h2 className="text-2xl font-semibold text-charcoal dark:text-ivory">Site / Context</h2>
             <p className="mt-5 text-base leading-9 text-charcoal/72 dark:text-sand">{project.context}</p>
@@ -709,15 +740,6 @@ function ProjectDetail() {
             </div>
           </div>
           <ListBlock title="Renders" items={project.renders} />
-          <div>
-            <h3 className="eyebrow">Studio Scope</h3>
-            <ul className="mt-5 space-y-3 text-base leading-8 text-charcoal/72 dark:text-sand">
-              <li>Architecture</li>
-              <li>Interior Design</li>
-              <li>Architectural Visualization</li>
-              <li>Documentation Strategy</li>
-            </ul>
-          </div>
         </aside>
       </section>
 
@@ -742,6 +764,7 @@ function ProjectDetail() {
                 decoding="async"
                 className="h-full w-full object-cover transition duration-700 hover:scale-105"
               />
+              {image.title ? <span>{image.title}</span> : null}
             </motion.div>
           ))}
         </div>

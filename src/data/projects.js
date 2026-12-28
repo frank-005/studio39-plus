@@ -14,7 +14,7 @@ const projects = Object.entries(contentFiles)
       slug: project.slug || id,
       name: project.name || project.title || 'Untitled Project',
       category: project.category || 'Other',
-      location: project.location || project.country || 'Kenya',
+      location: project.location || project.country || (id === 'villa-kora' ? '' : 'Kenya'),
       year: project.year || '',
       status: project.status || '',
       hero: project.hero || project.coverImage || project.gallery?.[0]?.src || '',

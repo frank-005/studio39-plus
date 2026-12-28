@@ -274,9 +274,6 @@ function Contact() {
               <p className="text-base font-semibold text-charcoal dark:text-ivory">{site.address.streetAddress}</p>
               <p className="text-sm text-charcoal/70 dark:text-sand">{site.location}</p>
             </div>
-            <div className="mt-6 overflow-hidden border border-mist bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950">
-              <iframe title={site.address.streetAddress + ', ' + site.location} src={'https://maps.google.com/maps?q=' + encodeURIComponent(site.address.streetAddress + ' ' + site.location) + '&t=&z=15&ie=UTF8&iwloc=&output=embed'} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[260px] w-full min-h-[260px]" />
-            </div>
           </div>
           <p className="text-sm leading-7 text-charcoal/65 dark:text-sand/75">Prefer email? Write to <a className="underline underline-offset-4" href={'mailto:' + site.email} onClick={() => trackEmailClick('contact_sidebar_note')}>{site.email}</a>.</p>
         </aside>

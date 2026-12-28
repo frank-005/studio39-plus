@@ -22,7 +22,7 @@ function Projects() {
       />
 
       {/* Cinematic showcase - full width hero */}
-      <h1 className="sr-only">Featured residences</h1>
+      <h1 className="sr-only">Architecture, interiors, and studio projects</h1>
       <CinematicProjectShowcase projects={filtered} />
 
       {/* Category filter section - minimal and restrained */}

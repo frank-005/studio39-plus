@@ -3,10 +3,11 @@ import { m as motion } from 'framer-motion';
 import { imageSrcSet, optimizedImageUrl } from '../utils/images';
 
 function ProjectCard({ project }) {
-  const material = project.materials?.[0] || 'material study';
+  const material = project.tags?.[0] || project.materials?.[0] || 'material study';
   const isFeaturedLocal = ['kiserian-house', 'saika-house', 'earthen-threshold', 'ukwala-residence'].includes(project.id);
   const hasBrightHero = ['kiserian-house', 'ukwala-residence', 'earthen-threshold', 'saika-house'].includes(project.id);
   const projectPath = `/projects/${project.slug || project.id}`;
+  const projectActionLabel = project.id === 'villa-kora' ? 'View Project' : 'View Residence';
 
   return (
     <motion.article whileHover={{ y: -6 }} className={`project-card group overflow-hidden border border-charcoal/10 bg-sand/60 transition duration-700 hover:border-charcoal/35 dark:border-ivory/12 dark:bg-charcoal ${hasBrightHero ? 'project-card--bright-image' : ''}`}>
@@ -14,9 +15,9 @@ function ProjectCard({ project }) {
         <div className="project-card-media relative overflow-hidden bg-mist dark:bg-charcoal">
           <img
             src={optimizedImageUrl(project.hero, 900)}
-            srcSet={imageSrcSet(project.hero, [480, 720, 960])}
+            srcSet={imageSrcSet(project.hero, [720, 1200, 1800])}
             sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
-            alt={`${project.name}, ${project.category.toLowerCase()} by Studio 39+ in ${project.location}`}
+            alt={`${project.name}, ${project.category.toLowerCase()} by Studio 39+${project.location ? ` in ${project.location}` : ''}`}
             loading="lazy"
             fetchPriority="auto"
             decoding="async"
@@ -37,7 +38,7 @@ function ProjectCard({ project }) {
           <span>{project.year}</span>
         </div>
         <h3 className="project-card-title font-semibold text-charcoal dark:text-ivory">{project.name}</h3>
-        <p className="text-xs uppercase tracking-[0.2em] text-charcoal/55 dark:text-sand/70">{project.location}</p>
+        {project.location ? <p className="text-xs uppercase tracking-[0.2em] text-charcoal/55 dark:text-sand/70">{project.location}</p> : null}
         <p className="project-card-copy text-sm text-charcoal/70 dark:text-sand">{project.excerpt}</p>
         <dl className="project-card-spec grid gap-3 border-t border-charcoal/10 pt-4 text-xs uppercase tracking-[0.16em] text-charcoal/58 dark:border-ivory/10 dark:text-sand/72 sm:grid-cols-2">
           <div>
@@ -46,11 +47,11 @@ function ProjectCard({ project }) {
           </div>
           <div>
             <dt>Scope</dt>
-            <dd>{project.status}</dd>
+            <dd>{project.tools?.join(', ') || project.status}</dd>
           </div>
         </dl>
-        <Link to={projectPath} className="project-card-link inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.22em] text-charcoal dark:text-sand" aria-label={`View residence study for ${project.name}`}>
-          View Residence <span aria-hidden="true">-&gt;</span>
+        <Link to={projectPath} className="project-card-link inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.22em] text-charcoal dark:text-sand" aria-label={`${projectActionLabel} details for ${project.name}`}>
+          {projectActionLabel} <span aria-hidden="true">-&gt;</span>
         </Link>
       </div>
     </motion.article>

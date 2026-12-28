@@ -21,6 +21,18 @@
     {
       "src": "https://images.unsplash.com/photo-1766603636700-e9d80473f40f?auto=format&fit=crop&w=2000&q=82",
       "position": "center 48%"
+    },
+    {
+      "src": "/projects/kiserian-house/render-front-1200.jpg",
+      "position": "center 50%"
+    },
+    {
+      "src": "/projects/villa-kora/villa-kora-entrance-view-1200.jpg",
+      "position": "center 50%"
+    },
+    {
+      "src": "/projects/earthen-threshold/hero-1200.jpg",
+      "position": "center 48%"
     }
   ],
   "heroPrimaryButtonText": "Start a Project",

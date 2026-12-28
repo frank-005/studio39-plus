@@ -13,7 +13,7 @@
   "plotInformation": "Suburban residential plot with front arrival, parking, service yard, septic zone, and garden circulation",
   "spatialProgram": "Entry porch, lounge, kitchen and dining, pantry, three bedrooms, master suite, shared bathrooms, powder room, back veranda",
   "materialPalette": "Textured plaster, warm stone cladding, charcoal frames, concrete shading devices, timber soffit tones, muted roof finish",
-  "hero": "/projects/kiserian-house/render-front.png",
+  "hero": "/projects/kiserian-house/render-front-1200.jpg",
   "imagePosition": "center 50%",
   "excerpt": "A simple family home designed to feel cool, calm, and connected to the landscape — with shaded spaces that make everyday life feel effortless.",
   "overview": "Kiserian House is a compact family bungalow with a direct plan and a quiet street presence. A mono-pitched roof, stone base, recessed windows, and shaded paths give the home order without excess.",
@@ -51,17 +51,17 @@
   ],
   "gallery": [
     {
-      "src": "/projects/kiserian-house/render-front.png",
+      "src": "/projects/kiserian-house/render-front-1200.jpg",
       "title": "Front approach",
       "alt": "Kiserian House contemporary 3-bedroom bungalow exterior render in Kajiado Kenya with mono-pitched roof, textured plaster, stone cladding, and warm evening light"
     },
     {
-      "src": "/projects/kiserian-house/render-entry.png",
+      "src": "/projects/kiserian-house/render-entry-1200.jpg",
       "title": "Entry porch",
       "alt": "Kiserian House entry porch render with mono-pitched roof, textured plaster, stepping stones, garden edge, and warm interior light"
     },
     {
-      "src": "/projects/kiserian-house/render-garden.png",
+      "src": "/projects/kiserian-house/render-garden-1200.jpg",
       "title": "Garden circulation",
       "alt": "Kiserian House garden circulation render showing stepping-stone paths, textured walls, shaded openings, and landscape edge"
     }
@@ -69,17 +69,17 @@
   "drawings": [
     {
       "title": "Front Approach",
-      "src": "/projects/kiserian-house/render-front.png",
+      "src": "/projects/kiserian-house/render-front-1200.jpg",
       "alt": "Front approach render for Kiserian House contemporary bungalow by Studio 39+"
     },
     {
       "title": "Entry Porch",
-      "src": "/projects/kiserian-house/render-entry.png",
+      "src": "/projects/kiserian-house/render-entry-1200.jpg",
       "alt": "Entry porch render for Kiserian House showing sheltered arrival and stepping-stone landscape"
     },
     {
       "title": "Garden Circulation",
-      "src": "/projects/kiserian-house/render-garden.png",
+      "src": "/projects/kiserian-house/render-garden-1200.jpg",
       "alt": "Garden circulation render for Kiserian House showing side path, wall lights, roof overhang, and planted edge"
     }
   ],
@@ -87,25 +87,25 @@
     {
       "title": "Stone base",
       "copy": "A low stone datum anchors the walls and gives the small house visual weight.",
-      "src": "/projects/kiserian-house/render-front.png",
+      "src": "/projects/kiserian-house/render-front-1200.jpg",
       "alt": "Stone cladding base and textured plaster walls on Kiserian House exterior"
     },
     {
       "title": "Textured plaster",
       "copy": "Mineral plaster softens the geometry and catches the changing Kajiado light.",
-      "src": "/projects/kiserian-house/render-entry.png",
+      "src": "/projects/kiserian-house/render-entry-1200.jpg",
       "alt": "Warm textured plaster surfaces and recessed windows at Kiserian House"
     },
     {
       "title": "Mono-pitched roof",
       "copy": "One roof line resolves shade, rain, and proportion with quiet efficiency.",
-      "src": "/projects/kiserian-house/render-garden.png",
+      "src": "/projects/kiserian-house/render-garden-1200.jpg",
       "alt": "Mono-pitched roof and deep overhang visible in Kiserian House garden render"
     },
     {
       "title": "Garden threshold",
       "copy": "Stepping stones, low planting, and wall lights give the perimeter a measured domestic rhythm.",
-      "src": "/projects/kiserian-house/render-garden.png",
+      "src": "/projects/kiserian-house/render-garden-1200.jpg",
       "alt": "Garden threshold render for Kiserian House with stepping stones and textured plaster walls"
     }
   ],
@@ -137,7 +137,7 @@
   "featured": true,
   "published": true,
   "order": 4,
-  "socialImage": "/projects/kiserian-house/render-front.png",
+  "socialImage": "/projects/kiserian-house/render-front-1200.jpg",
   "seoTitle": "Kiserian House | Contemporary Bungalow Kenya | Studio 39+",
   "seoDescription": "Kiserian House by Studio 39+: a compact three-bedroom bungalow in Kajiado, Kenya, shaped by a mono-pitched roof, stone base, shaded openings, and efficient planning.",
   "caseStudy": {

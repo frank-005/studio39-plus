@@ -36,6 +36,15 @@ function safePath(value, fallback = '/') {
     : fallback;
 }
 
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function link(path, label) {
   return `<a href="${escapeHtml(safePath(path))}">${escapeHtml(label)}</a>`;
 }
@@ -55,12 +64,16 @@ function serviceSummary({ slug, content }) {
 
 function projectFallback(project) {
   const { content } = project;
+  const liveUrl = safeExternalUrl(content.liveUrl);
   return `<h1>${escapeHtml(content.name || content.title)}</h1>
     <p>${escapeHtml(content.excerpt || '')}</p>
     <p>${escapeHtml(content.overview || '')}</p>
-    <dl>${content.location ? `<dt>Location</dt><dd>${escapeHtml(content.location)}</dd>` : ''}${content.category ? `<dt>Category</dt><dd>${escapeHtml(content.category)}</dd>` : ''}${content.year ? `<dt>Year</dt><dd>${escapeHtml(content.year)}</dd>` : ''}</dl>
+    <dl>${content.client ? `<dt>Client</dt><dd>${escapeHtml(content.client)}</dd>` : ''}${content.studioRole ? `<dt>Role</dt><dd>${escapeHtml(content.studioRole)}</dd>` : ''}${content.architect ? `<dt>Designer</dt><dd>${escapeHtml(content.architect)}</dd>` : ''}${content.tools?.length ? `<dt>Tools</dt><dd>${escapeHtml(content.tools.join(', '))}</dd>` : ''}${content.location ? `<dt>Location</dt><dd>${escapeHtml(content.location)}</dd>` : ''}${content.category ? `<dt>Category</dt><dd>${escapeHtml(content.category)}</dd>` : ''}${content.typology ? `<dt>Type</dt><dd>${escapeHtml(content.typology)}</dd>` : ''}${content.area ? `<dt>Area</dt><dd>${escapeHtml(content.area)}</dd>` : ''}${content.year ? `<dt>Year</dt><dd>${escapeHtml(content.year)}</dd>` : ''}</dl>
     ${content.hero ? `<p><img src="${escapeHtml(safePath(content.hero))}" alt="${escapeHtml(content.imageAlt || content.name || 'Project image')}" width="1200" height="800" /></p>` : ''}
+    ${list(Array.isArray(content.spatialProgram) ? content.spatialProgram : [], (zone) => `<strong>${escapeHtml(zone.title)}</strong>${zone.copy ? `: ${escapeHtml(zone.copy)}` : ''}`)}
     ${list(content.gallery, (image) => `${image.src ? `<img src="${escapeHtml(safePath(image.src))}" alt="${escapeHtml(image.alt || image.title || content.name)}" loading="lazy" width="1200" height="800" />` : ''}${image.title ? `<p>${escapeHtml(image.title)}</p>` : ''}`)}
+    ${list(content.tags, (tag) => escapeHtml(tag))}
+    ${liveUrl ? `<p><a href="${escapeHtml(liveUrl)}" rel="noopener noreferrer">Visit ${escapeHtml(content.client || content.name)}</a></p>` : ''}
     <p>${link('/projects', 'View all projects')}</p>`;
 }
 

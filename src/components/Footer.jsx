@@ -55,8 +55,6 @@ function Footer() {
           <div className="space-y-8">
             <address className="not-italic text-sm leading-8 text-sand/82">
               <p className="eyebrow mb-3 text-sand">Contact</p>
-              {site.address.streetAddress}<br />
-              {site.location}<br />
               <a href={`mailto:${site.email}`} className="hover:text-ivory" onClick={() => trackEmailClick('footer')}>{site.email}</a><br />
               <a href={`tel:${site.phone}`} className="hover:text-ivory" onClick={() => trackPhoneClick('footer')}>{site.displayPhone}</a>
             </address>

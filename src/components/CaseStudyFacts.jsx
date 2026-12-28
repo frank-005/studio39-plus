@@ -1,10 +1,15 @@
 function CaseStudyFacts({ project }) {
   const facts = [
+    ['Client', project.client],
+    ['Role', project.studioRole],
+    ['Tools', project.tools?.join(', ')],
     ['Location', project.location],
-    ['Build status', project.status],
-    ['Typology', project.category],
+    ['Stage', project.status],
+    ['Typology', project.typology || project.category],
+    ['Area', project.area],
+    ['Designer', project.architect || project.designTeam],
     ['Year', project.year]
-  ];
+  ].filter(([, value]) => value);
 
   return (
     <dl className="grid gap-6 sm:grid-cols-2">

@@ -1,0 +1,65 @@
+{
+  "id": "villa-kora",
+  "slug": "villa-kora",
+  "name": "Villa Kora",
+  "cardSubtitle": "Residential Architecture",
+  "category": "Private Residence",
+  "typology": "Single-Storey Residence",
+  "area": "216 m²",
+  "status": "Design",
+  "year": "2026",
+  "client": "Studio 39+",
+  "architect": "Franklin Ombui",
+  "studioRole": "Architect",
+  "tools": ["Archicad", "D5"],
+  "tags": ["Residential", "Architecture", "3D visualisation"],
+  "liveUrl": "https://studio39ke.com",
+  "hero": "/projects/villa-kora/villa-kora-front-elevation-1200.jpg",
+  "imagePosition": "center center",
+  "excerpt": "Villa Kora is a 216 m² single-storey residence composed as three gabled volumes beneath a layered roof. Two quieter wings flank a taller central bay for arrival and open living, with bedrooms, kitchen, dining, and pantry arranged in separate zones.",
+  "overview": "Villa Kora is a 216 m² single-storey residence composed as three gabled volumes beneath a layered roof. Two quieter wings flank a taller central bay for arrival and open living, with bedrooms, kitchen, dining, and pantry arranged in separate zones.",
+  "brief": "A single-storey family home built around a generous social core.",
+  "concept": "Three volumes, one heart.",
+  "spatialProgram": [
+    {
+      "title": "Private wing",
+      "copy": "Bedrooms"
+    },
+    {
+      "title": "Arrival and living",
+      "copy": "Entrance and open social space"
+    },
+    {
+      "title": "Kitchen and services",
+      "copy": "Kitchen, dining, and pantry"
+    }
+  ],
+  "gallery": [
+    {
+      "src": "/projects/villa-kora/villa-kora-front-elevation-1200.jpg",
+      "title": "Front elevation render",
+      "alt": "Villa Kora front elevation with three gabled volumes and a taller central entrance bay"
+    },
+    {
+      "src": "/projects/villa-kora/villa-kora-entrance-view-1200.jpg",
+      "title": "Front and side approach",
+      "alt": "Villa Kora entrance and side facade with a gabled roof, timber doors, and planted garden"
+    },
+    {
+      "src": "/projects/villa-kora/villa-kora-garden-view-1200.jpg",
+      "title": "Garden elevation",
+      "alt": "Villa Kora garden elevation showing the layered roof, planted edge, and paved path"
+    },
+    {
+      "src": "/projects/villa-kora/villa-kora-front-elevation-render-1200.jpg",
+      "title": "Rear elevation render",
+      "alt": "Villa Kora rear elevation with a terracotta roof, planted garden, and shaded openings"
+    }
+  ],
+  "published": true,
+  "featured": false,
+  "order": 5,
+  "socialImage": "/projects/villa-kora/villa-kora-front-elevation-1200.jpg",
+  "seoTitle": "Villa Kora | Residential Architecture | Studio 39+",
+  "seoDescription": "Villa Kora is a 216 m² single-storey residence arranged as three gabled volumes around a central arrival and living space."
+}
